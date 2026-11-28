@@ -1,0 +1,26 @@
+# --- Orchestration & LLM ---
+langchain>=0.3.0
+langchain-community>=0.3.0
+langchain-ollama>=0.2.0
+langgraph>=0.2.0
+
+# --- Vector store / RAG ---
+chromadb>=0.5.0
+
+# --- ML / graph / data ---
+scikit-learn>=1.4.0
+networkx>=3.2
+numpy>=1.26.0
+pandas>=2.2.0
+faker>=25.0.0
+
+# --- Config / storage ---
+pyyaml>=6.0
+python-dotenv>=1.0.0
+
+# --- UI ---
+streamlit>=1.35.0
+plotly>=5.22.0
+
+# --- Utilities ---
+tabulate>=0.9.0

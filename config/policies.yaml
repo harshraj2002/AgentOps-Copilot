@@ -1,0 +1,115 @@
+# Governance policies for the Remediation Agent.
+# The Governance Agent reads this file to decide whether a proposed
+# corrective action can be auto-approved, needs human approval, or is denied.
+
+actions:
+  restart_cluster:
+    destructive: false
+    auto_approve: true
+    allowed_roles: ["sre", "lead", "cxo"]
+    max_blast_radius: 5          # max number of downstream systems affected
+
+  rollback_config:
+    destructive: true
+    auto_approve: false          # requires explicit approval
+    allowed_roles: ["lead", "cxo"]
+    max_blast_radius: 10
+
+  scale_up_resources:
+    destructive: false
+    auto_approve: true
+    allowed_roles: ["sre", "lead", "cxo"]
+    max_blast_radius: 5
+
+  failover_database:
+    destructive: true
+    auto_approve: false
+    allowed_roles: ["cxo"]
+    max_blast_radius: 20
+
+  # --- CloudOps domain actions ---
+  restart_vm_instances:
+    destructive: false
+    auto_approve: true
+    allowed_roles: ["sre", "lead", "cxo"]
+    max_blast_radius: 5
+
+  restart_load_balancer:
+    destructive: true
+    auto_approve: false          # affects live traffic, needs approval
+    allowed_roles: ["lead", "cxo"]
+    max_blast_radius: 8
+
+  purge_cdn_cache:
+    destructive: false
+    auto_approve: true
+    allowed_roles: ["sre", "lead", "cxo"]
+    max_blast_radius: 5
+
+  # --- DataOps domain actions ---
+  rerun_dag:
+    destructive: false
+    auto_approve: true
+    allowed_roles: ["sre", "lead", "cxo"]
+    max_blast_radius: 5
+
+  rebuild_dbt_models:
+    destructive: false
+    auto_approve: true
+    allowed_roles: ["sre", "lead", "cxo"]
+    max_blast_radius: 8
+
+  refresh_warehouse_table:
+    destructive: true            # can be costly / lock tables under load
+    auto_approve: false
+    allowed_roles: ["lead", "cxo"]
+    max_blast_radius: 10
+
+  # --- SecOps domain actions ---
+  block_source_ip:
+    destructive: false           # reversible, low collateral risk
+    auto_approve: true
+    allowed_roles: ["sre", "lead", "cxo"]
+    max_blast_radius: 5
+
+  force_password_reset:
+    destructive: true            # disrupts the affected user's session/access
+    auto_approve: false
+    allowed_roles: ["lead", "cxo"]
+    max_blast_radius: 5
+
+  # --- MLOps domain actions ---
+  trigger_retraining:
+    destructive: false           # async, doesn't affect current serving traffic
+    auto_approve: true
+    allowed_roles: ["sre", "lead", "cxo"]
+    max_blast_radius: 5
+
+  rollback_model_version:
+    destructive: true            # changes what's actively serving predictions
+    auto_approve: false
+    allowed_roles: ["lead", "cxo"]
+    max_blast_radius: 8
+
+  # --- FinOps domain actions ---
+  terminate_orphaned_resources:
+    destructive: true            # irreversible resource deletion
+    auto_approve: false
+    allowed_roles: ["lead", "cxo"]
+    max_blast_radius: 15
+
+  enforce_spending_cap:
+    destructive: true            # can throttle legitimate workloads
+    auto_approve: false
+    allowed_roles: ["cxo"]
+    max_blast_radius: 20
+
+default:
+  destructive: true
+  auto_approve: false
+  allowed_roles: ["lead", "cxo"]
+  max_blast_radius: 3
+
+# Simulated "current session" role — in a real system this comes from SSO/RBAC.
+session:
+  active_role: "sre"

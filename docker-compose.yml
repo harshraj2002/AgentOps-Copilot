@@ -1,0 +1,40 @@
+# Fully containerized setup: the Streamlit app + a local Ollama service.
+# This is optional — if you already run Ollama on your host machine, just
+# use `docker build` + `docker run` with the Dockerfile alone (see README),
+# pointing OLLAMA_BASE_URL at your host's Ollama instance instead.
+#
+# Usage:
+#   docker compose up --build
+#   docker compose exec ollama ollama pull llama3.2:1b
+#   docker compose exec ollama ollama pull llama3.1:8b
+#   docker compose exec ollama ollama pull nomic-embed-text
+#
+# Then open http://localhost:8501
+
+version: "3.9"
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: agentops-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+
+  app:
+    build: .
+    container_name: agentops-copilot
+    depends_on:
+      - ollama
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./storage/db:/app/storage/db
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
